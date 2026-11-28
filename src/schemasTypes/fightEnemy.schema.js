@@ -1,47 +1,19 @@
 import mongoose from "mongoose"
-import healthSchema from "./health.schema.js"
 import fightPositionSchema from "./fightPosition.schema.js"
 
+// Enemies are now their own top-level, session-scoped documents (like
+// Character) - a fight just references one plus where it stands on the
+// board, exactly mirroring fightParticipant.schema.js's character wrapper.
 const fightEnemySchema = new mongoose.Schema(
     {
-        name: {
-            type: String,
-            required: [true, 'Enemy should have a name'],
-            trim: true
-        },
-        image: {
-            type: String,
-            default: null
-        },
-        notes: {
-            type: String,
-            default: null
-        },
-        stats: {
-            type: Object,
-            default: null
-        },
-        perks: {
-            type: [mongoose.Schema.ObjectId],
-            ref: 'Perk',
-            default: []
-        },
-        entities: {
-            type: [mongoose.Schema.ObjectId],
-            ref: 'Entity',
-            default: []
-        },
-        health: {
-            type: [healthSchema],
-            default: []
+        enemy: {
+            type: mongoose.Schema.ObjectId,
+            ref: 'Enemy',
+            required: [true, 'Fight enemy entry should reference an enemy']
         },
         position: {
             type: fightPositionSchema,
             default: () => ({})
-        },
-        visibleToPlayers: {
-            type: Boolean,
-            default: true
         }
     },
     {

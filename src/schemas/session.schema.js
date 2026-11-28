@@ -58,6 +58,11 @@ const sessionSchema = new mongoose.Schema({
         ref: 'Character',
         default: []
     },
+    enemies: {
+        type: [mongoose.Schema.ObjectId],
+        ref: 'Enemy',
+        default: []
+    },
     entities: {
         type: [mongoose.Schema.ObjectId],
         ref: 'Entity',

@@ -11,6 +11,7 @@ const DEFAULT_UPDATE_MESSAGE = 'Оновлено дані персонажа'
 const DETAILED_EVENTS = new Set([
     'character:updateData',
     'character:rollDice',
+    'enemy:updateData',
     'session:connectCharacter',
     'session:disconnectCharacter',
     'session:leave',

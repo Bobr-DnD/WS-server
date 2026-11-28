@@ -1,15 +1,9 @@
-// Players share one live battle map, so participants/positions/AP stay fully
-// visible to everyone - only two things are admin-only: an enemy's private
-// notes, and enemies the admin hasn't revealed yet.
+// Enemies are now just {enemy: id, position} references on the fight doc -
+// no enemy detail (notes, health, etc.) lives here anymore to filter; that
+// privacy now happens at the enemy level (see enemyFiltration.js), not here.
+// Kept as a passthrough so every existing call site stays unchanged.
 export function toPlayerFight(fight) {
     if (!fight) return fight
 
-    const plain = typeof fight.toObject === 'function' ? fight.toObject({ virtuals: true }) : fight
-
-    return {
-        ...plain,
-        enemies: (plain.enemies || [])
-            .filter(enemy => enemy.visibleToPlayers !== false)
-            .map(({ notes, ...rest }) => rest)
-    }
+    return typeof fight.toObject === 'function' ? fight.toObject({ virtuals: true }) : fight
 }

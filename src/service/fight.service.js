@@ -47,7 +47,7 @@ export const moveToken = async ({ fightId, targetType, targetId, tileId }) => {
     const fight = await getFight(fightId)
 
     if (targetType === 'enemy') {
-        const enemy = fight.enemies.id(targetId)
+        const enemy = fight.enemies.find(e => e.enemy.toString() === targetId)
         if (!enemy) throw new DatabaseError('Enemy not found')
 
         enemy.position.tileId = tileId
