@@ -33,6 +33,12 @@ const sessionSchema = new mongoose.Schema({
         type: [customField],
         default: []
     },
+    // Same shape as customFields, but shown/editable by every player on
+    // their own character page, not scoped to one character.
+    sharedFields: {
+        type: [customField],
+        default: []
+    },
     notes: {
         type: String,
         default: null

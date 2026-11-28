@@ -12,6 +12,7 @@ const DETAILED_EVENTS = new Set([
     'character:updateData',
     'character:rollDice',
     'enemy:updateData',
+    'session:updateSharedFields',
     'session:connectCharacter',
     'session:disconnectCharacter',
     'session:leave',
