@@ -62,6 +62,32 @@ export const moveToken = async ({ fightId, targetType, targetId, tileId }) => {
     return fight
 }
 
+// Same targeting rules as moveToken - admin can adjust anyone's statuses, a
+// player only their own connected character (enforced by the caller,
+// mirroring fight:move). Statuses stack (the same name can appear more than
+// once) - this is a delta (+1 adds one stack, -1 removes one), computed and
+// saved server-side rather than having the client send a whole replacement
+// array, so two people adjusting different stacks at once can't clobber
+// each other.
+export const adjustTokenStatus = async ({ fightId, targetType, targetId, statusName, delta }) => {
+    const fight = await getFight(fightId)
+
+    const target = targetType === 'enemy'
+        ? fight.enemies.find(e => e.enemy.toString() === targetId)
+        : findParticipant(fight, targetId)
+    if (!target) throw new DatabaseError(targetType === 'enemy' ? 'Enemy not found' : 'Participant not found in this fight')
+
+    if (delta > 0) {
+        target.statuses.push(statusName)
+    } else {
+        const index = target.statuses.indexOf(statusName)
+        if (index !== -1) target.statuses.splice(index, 1)
+    }
+
+    await fight.save()
+    return fight
+}
+
 export const setActiveFight = async ({ sessionId, fightId }) => {
     await Fight.updateMany({ session: sessionId, _id: { $ne: fightId } }, { isActive: false })
 

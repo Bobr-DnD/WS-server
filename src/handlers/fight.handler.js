@@ -102,6 +102,34 @@ const registerFightHandler = (io, socket) => {
         }
     });
 
+    // Same targeting rule as fight:move: admin can adjust a status on
+    // anyone, a player only on their own connected character. delta +1 adds
+    // one stack of statusName, -1 removes one.
+    socket.on('fight:setStatus', async ({ sessionId, fightId, targetType, targetId, statusName, delta }) => {
+        try {
+            const { room, member } = getMember(sessionId);
+            if (!member) throw new AuthError('Not a member of this session');
+
+            const isAdmin = member.role === 'admin';
+            const isOwnCharacter = targetType === 'character' && member.userId === targetId;
+
+            if (!isAdmin && !isOwnCharacter) throw new AuthError('Not authorized to set this token\'s status');
+
+            const fight = await fightService.adjustTokenStatus({ fightId, targetType, targetId, statusName, delta });
+            broadcastFight(room, fight);
+
+            logAction(socket, {
+                event: 'fight:setStatus',
+                sessionId,
+                characterId: targetType === 'character' ? targetId : null,
+                role: member.role,
+                message: `${targetType === 'enemy' ? 'Статус ворога' : 'Статус персонажа'}: ${statusName} (${delta > 0 ? '+1' : '-1'})`
+            });
+        } catch (error) {
+            socketErrorHandler(socket, error);
+        }
+    });
+
     socket.on('fight:adminUpdate', async ({ sessionId, fightId, ops }) => {
         try {
             const { room, member } = getMember(sessionId);
