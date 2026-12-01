@@ -32,6 +32,13 @@ const perkSchema = new mongoose.Schema({
     notes: {
         type: String,
         default: null
+    },
+    // Optional - when set, only this one character can take the perk;
+    // everyone else never sees it offered. Unset means everyone can.
+    character: {
+        type: mongoose.Schema.ObjectId,
+        ref: 'Character',
+        default: null
     }
 },
     {

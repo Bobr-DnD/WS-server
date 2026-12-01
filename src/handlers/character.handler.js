@@ -54,9 +54,9 @@ const registerCharacterHandler = (io, socket) => {
     });
 
     // Dice rolls don't change character data - they're private to the roller
-    // (per the request, not broadcast) and exist purely for the audit log, so
-    // this just records the client-built message under the roller's own
-    // session/character context, derived from their room membership.
+    // (not broadcast) and exist purely for the audit log, so this just
+    // records the client-built message under the roller's own session/
+    // character context, derived from their room membership.
     socket.on('character:rollDice', ({ message } = {}) => {
         logAction(socket, {
             event: 'character:rollDice',

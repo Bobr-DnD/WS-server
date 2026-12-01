@@ -11,9 +11,12 @@ const DEFAULT_UPDATE_MESSAGE = 'Оновлено дані персонажа'
 const DETAILED_EVENTS = new Set([
     'character:updateData',
     'character:rollDice',
+    'session:updateSharedFields',
     'session:connectCharacter',
     'session:disconnectCharacter',
-    'session:leave'
+    'session:leave',
+    'fight:move',
+    'fight:setStatus'
 ])
 
 // Logging must never sit in the critical path of a character/session update -
