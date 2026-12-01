@@ -2,7 +2,6 @@ import { Server } from 'socket.io';
 import registerRoomHandler from '../handlers/room.handler.js';
 import registerSessionHandler from '../handlers/session.handler.js';
 import registerCharacterHandler from '../handlers/character.handler.js';
-import registerEnemyHandler from '../handlers/enemy.handler.js';
 import registerFightHandler from '../handlers/fight.handler.js';
 import fastifyInstance from '../core/fastify.instance.js';
 import { roomManager } from '../core/rooms/room.manager.js';
@@ -39,7 +38,6 @@ const createSocketServer = () => {
         registerRoomHandler(io, socket);
         registerSessionHandler(io, socket);
         registerCharacterHandler(io, socket);
-        registerEnemyHandler(io, socket);
         registerFightHandler(io, socket);
     });
 

@@ -1,9 +1,17 @@
-// Enemies are now just {enemy: id, position} references on the fight doc -
-// no enemy detail (notes, health, etc.) lives here anymore to filter; that
-// privacy now happens at the enemy level (see enemyFiltration.js), not here.
-// Kept as a passthrough so every existing call site stays unchanged.
+// Enemies are embedded full copies on the fight doc - notes stay admin-only
+// always, and health is hidden entirely whenever that particular copy has
+// been marked hidden (healthVisible can diverge per copy, same as every
+// other field, once it's been added to a fight).
 export function toPlayerFight(fight) {
     if (!fight) return fight
 
-    return typeof fight.toObject === 'function' ? fight.toObject({ virtuals: true }) : fight
+    const plain = typeof fight.toObject === 'function' ? fight.toObject({ virtuals: true }) : fight
+
+    return {
+        ...plain,
+        enemies: (plain.enemies || []).map(({ notes, ...rest }) => ({
+            ...rest,
+            health: rest.healthVisible === false ? [] : rest.health
+        }))
+    }
 }
