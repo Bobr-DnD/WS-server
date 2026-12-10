@@ -10,16 +10,6 @@ import { AuthError, ValidationError } from '../utils/errors.js';
 const registerSessionHandler = (io, socket) => {
     const fastify = fastifyInstance.server;
 
-    // `callback` is an optional socket.io ack - the connect involves an await
-    // (getSessionCharactersIds) before the member's userId is actually set,
-    // so a caller that immediately depends on that userId being set (e.g.
-    // the fight page joining right after connecting the character) needs a
-    // way to know the connect has actually landed, not just been sent.
-    //
-    // Neither early-return below emits a visible 'error' toast - a fresh
-    // page load racing session:join (room membership not registered yet) is
-    // an expected, self-healing startup condition the caller retries via the
-    // ack, not a real problem worth alarming the user about on every attempt.
     socket.on('session:connectCharacter', async (sessionId, characterId, callback) => {
         const session = roomManager.get(sessionId);
         if (!session) {
@@ -110,14 +100,6 @@ const registerSessionHandler = (io, socket) => {
         }
     })
 
-    // Shared, session-wide custom fields - unlike every other session field,
-    // any member can edit one (not just admins), so it's tightly scoped to
-    // only ever touch /sharedFields rather than reusing the generic
-    // session:updateDataNotify/admin-only REST update path. Creating or
-    // removing a field is admin-only though (done via the session editor) -
-    // a non-admin's write is only honored if it touches the same set of
-    // field ids that already exist, so it can change values but never add
-    // or delete an entry, even if something other than the UI emits this.
     socket.on('session:updateSharedFields', async ({ sessionId, ops, message } = {}) => {
         try {
             const room = roomManager.get(sessionId);

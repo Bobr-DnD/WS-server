@@ -12,9 +12,6 @@ const fightParticipantSchema = new mongoose.Schema(
             type: fightPositionSchema,
             default: () => ({})
         },
-        // Names of entries in Session.fightStatuses - stackable (the same
-        // name can repeat, e.g. 2x "Отруєний"), per-fight like position, not
-        // something that persists on the Character itself.
         statuses: {
             type: [String],
             default: []

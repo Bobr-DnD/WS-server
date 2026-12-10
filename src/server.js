@@ -6,6 +6,14 @@ const fastify = fastifyInstance.server;
 
 await app(fastify);
 
+process.on('uncaughtException', (error) => {
+    fastify.log.error(error, 'uncaughtException - continuing, not exiting');
+});
+
+process.on('unhandledRejection', (reason) => {
+    fastify.log.error(reason, 'unhandledRejection - continuing, not exiting');
+});
+
 const startServer = async () => {
     try {
         await fastify.listen({ port: process.env.WS_PORT, host: '0.0.0.0' });

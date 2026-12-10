@@ -1,10 +1,5 @@
 import mongoose from "mongoose";
 
-// Field names match the frontend's semantic Tailwind/CSS-var keys
-// (tailwind.config.js `brand.*`, utils/themePresets.js in vueFtontEndService)
-// instead of describing the raw hex look - so each is tied to a UI role
-// (background, accent, text, ...) and can be re-themed independently.
-// Defaults mirror the "Crimson Keep" preset, the frontend's default look.
 const colorsSchema = new mongoose.Schema(
     {
         page: { type: String, trim: true, default: '#0D0D0D' },

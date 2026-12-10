@@ -33,8 +33,6 @@ const sessionSchema = new mongoose.Schema({
         type: [customField],
         default: []
     },
-    // Same shape as customFields, but shown/editable by every player on
-    // their own character page, not scoped to one character.
     sharedFields: {
         type: [customField],
         default: []
@@ -59,9 +57,6 @@ const sessionSchema = new mongoose.Schema({
         type: [colorType],
         default: [],
     },
-    // Catalog of selectable fight-status labels (e.g. "Отруєний", "Оглушений")
-    // - a character/enemy's current one (per fight) lives on the fight's own
-    // participant/enemy entry, referencing one of these by name.
     fightStatuses: {
         type: [iconType],
         default: []
