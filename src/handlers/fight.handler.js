@@ -12,9 +12,6 @@ const registerFightHandler = (io, socket) => {
         return { room, member: room?.members.get(socket.id) };
     }
 
-    // Participants/positions are the same for everyone looking at the map -
-    // only enemy notes and not-yet-revealed enemies differ by role, so every
-    // broadcast just picks the admin doc or the filtered player doc per recipient.
     function broadcastFight(room, fight) {
         if (!room || !fight) return;
         const playerPayload = toPlayerFight(fight);
@@ -24,18 +21,6 @@ const registerFightHandler = (io, socket) => {
         });
     }
 
-    // A specific fightId (admin only - the GM live view at
-    // /admin/:sessionId/fight/:fightId/live) pins the join to that exact
-    // fight regardless of which one is flagged active, so board edits always
-    // target the fight the admin actually opened. Players never pass one -
-    // they always see the session's current active fight.
-    // `callback` is an optional ack - a fresh page load races session:join
-    // (done by the parent view) also needing to finish registering this
-    // socket as a room member first, so "not a member yet" here is an
-    // expected, self-healing startup race, not a real failure. The caller
-    // retries on ok:false instead of this hanging forever on a single
-    // mistimed attempt or surfacing a scary error for something that
-    // resolves itself moments later.
     socket.on('fight:join', async ({ sessionId, fightId } = {}, callback) => {
         try {
             const { room, member } = getMember(sessionId);
@@ -48,21 +33,10 @@ const registerFightHandler = (io, socket) => {
                 ? await fightService.getFight(fightId)
                 : await fightService.getActiveFight(sessionId);
 
-            // Gated on whether a character is actually connected to this
-            // socket, not on session role - an admin previewing/acting
-            // through a player-bound route (character still gets connected
-            // via session:connectCharacter there) should still get tracked
-            // as a participant. Role only governs what gets filtered out of
-            // the response below, not whether this socket is "playing" one.
             if (fight && member.userId) {
                 const result = await fightService.ensureParticipant(fight.id, member.userId);
                 fight = result.fight;
 
-                // A brand-new participant changes what everyone else in the
-                // room should be seeing (GM's roster, other players' map) -
-                // without this, only the joining socket's own response
-                // reflects it, and everyone else is stuck on stale data
-                // until some unrelated action happens to broadcast next.
                 if (result.added) broadcastFight(room, fight);
             }
 
@@ -74,10 +48,7 @@ const registerFightHandler = (io, socket) => {
         }
     });
 
-    // Admin can freely reposition anything (enemies or any character) - a
-    // player can only reposition their own connected character token, never
-    // an enemy or someone else's.
-    socket.on('fight:move', async ({ sessionId, fightId, targetType, targetId, tileId }) => {
+    socket.on('fight:move', async ({ sessionId, fightId, targetType, targetId, tileId }, callback) => {
         try {
             const { room, member } = getMember(sessionId);
             if (!member) throw new AuthError('Not a member of this session');
@@ -97,15 +68,15 @@ const registerFightHandler = (io, socket) => {
                 role: member.role,
                 message: targetType === 'enemy' ? 'Ворога переміщено на карті' : 'Персонажа переміщено на карті'
             });
+
+            if (typeof callback === 'function') callback({ ok: true });
         } catch (error) {
             socketErrorHandler(socket, error);
+            if (typeof callback === 'function') callback({ ok: false });
         }
     });
 
-    // Same targeting rule as fight:move: admin can adjust a status on
-    // anyone, a player only on their own connected character. delta +1 adds
-    // one stack of statusName, -1 removes one.
-    socket.on('fight:setStatus', async ({ sessionId, fightId, targetType, targetId, statusName, delta }) => {
+    socket.on('fight:setStatus', async ({ sessionId, fightId, targetType, targetId, statusName, delta }, callback) => {
         try {
             const { room, member } = getMember(sessionId);
             if (!member) throw new AuthError('Not a member of this session');
@@ -125,20 +96,26 @@ const registerFightHandler = (io, socket) => {
                 role: member.role,
                 message: `${targetType === 'enemy' ? 'Статус ворога' : 'Статус персонажа'}: ${statusName} (${delta > 0 ? '+1' : '-1'})`
             });
+
+            if (typeof callback === 'function') callback({ ok: true });
         } catch (error) {
             socketErrorHandler(socket, error);
+            if (typeof callback === 'function') callback({ ok: false });
         }
     });
 
-    socket.on('fight:adminUpdate', async ({ sessionId, fightId, ops }) => {
+    socket.on('fight:adminUpdate', async ({ sessionId, fightId, ops }, callback) => {
         try {
             const { room, member } = getMember(sessionId);
             if (member?.role !== 'admin') throw new AuthError('Admin access required');
 
             const fight = await fightService.adminUpdateFight(fightId, ops);
             broadcastFight(room, fight);
+
+            if (typeof callback === 'function') callback({ ok: true });
         } catch (error) {
             socketErrorHandler(socket, error);
+            if (typeof callback === 'function') callback({ ok: false });
         }
     });
 

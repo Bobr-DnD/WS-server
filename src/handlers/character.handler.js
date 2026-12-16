@@ -10,7 +10,7 @@ import { AuthError } from '../utils/errors.js';
 const registerCharacterHandler = (io, socket) => {
     const fastify = fastifyInstance.server;
 
-    socket.on('character:updateData', async ({ id, ops, message }) => {
+    socket.on('character:updateData', async ({ id, ops, message }, callback) => {
         try {
             const character_ = await getCharacter(id)
             const room = roomManager.get(character_.session.toString())
@@ -47,16 +47,15 @@ const registerCharacterHandler = (io, socket) => {
                     }
                 })
             }
+
+            if (typeof callback === 'function') callback({ ok: true });
         }
         catch (error) {
             socketErrorHandler(socket, error);
+            if (typeof callback === 'function') callback({ ok: false });
         }
     });
 
-    // Dice rolls don't change character data - they're private to the roller
-    // (not broadcast) and exist purely for the audit log, so this just
-    // records the client-built message under the roller's own session/
-    // character context, derived from their room membership.
     socket.on('character:rollDice', ({ message } = {}) => {
         logAction(socket, {
             event: 'character:rollDice',
