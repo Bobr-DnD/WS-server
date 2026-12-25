@@ -117,7 +117,13 @@ const registerSessionHandler = (io, socket) => {
             if (member.role !== 'admin') {
                 const current = await getSession(sessionId);
                 const currentIds = new Set(current.sharedFields.map(f => f.id));
-                const incomingIds = new Set((patch.sharedFields ?? []).map(f => f.id));
+                // applyPatchOps already renamed each entry's client-visible `id`
+                // back to `_id` (so Mongoose recognizes the existing subdocument
+                // instead of minting a new one) - reading `.id` here always came
+                // back undefined after that, so this check saw every non-admin
+                // edit as "the field set changed" and rejected it outright, even
+                // a pure value edit that didn't add or remove anything.
+                const incomingIds = new Set((patch.sharedFields ?? []).map(f => (f._id ?? f.id)?.toString()));
                 const sameFieldSet = currentIds.size === incomingIds.size && [...currentIds].every(id => incomingIds.has(id));
                 if (!sameFieldSet) {
                     throw new AuthError('Only admin can add or remove shared fields');
