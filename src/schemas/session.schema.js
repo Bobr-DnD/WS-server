@@ -17,6 +17,15 @@ const sessionSchema = new mongoose.Schema({
         trim: true,
         default: null
     },
+    lorePdfUrl: {
+        type: String,
+        trim: true,
+        default: null
+    },
+    loreUpdatedAt: {
+        type: Date,
+        default: null
+    },
     password: {
         type: String,
         minLength: 8,
